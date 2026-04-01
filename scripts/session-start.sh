@@ -1,6 +1,21 @@
 #!/usr/bin/env bash
 # Vault-Tec Terminal Session Start Hook
 # Displays ASCII art banner and a random Vault Tip on Claude Code session start
+set -euo pipefail
+
+# Consume hook stdin (required by Claude Code hook protocol)
+input=$(cat)
+
+# Check environment variable overrides
+if [[ "${VAULT_TEC_NO_ASCII:-}" == "1" ]]; then
+  exit 0
+fi
+
+# Only show full boot on fresh startup (not resume/compact/clear)
+source_type=$(echo "$input" | python3 -c "import sys,json; print(json.load(sys.stdin).get('source','startup'))" 2>/dev/null || echo "startup")
+if [[ "$source_type" != "startup" ]]; then
+  exit 0
+fi
 
 # Vault-Tec ASCII Art Logo
 cat >&2 << 'BANNER'
@@ -44,9 +59,9 @@ TIPS=(
   "A clean git history is the sign of a well-maintained Vault."
 )
 
-# Pick a random tip
-RANDOM_TIP="${TIPS[$((RANDOM % ${#TIPS[@]}))]}"
-
-# Display the tip
-echo "  * Vault Tip: ${RANDOM_TIP}" >&2
-echo "" >&2
+# Pick and display a random tip (unless disabled)
+if [[ "${VAULT_TEC_NO_TIPS:-}" != "1" ]]; then
+  RANDOM_TIP="${TIPS[$((RANDOM % ${#TIPS[@]}))]}"
+  echo "  * Vault Tip: ${RANDOM_TIP}" >&2
+  echo "" >&2
+fi

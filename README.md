@@ -40,19 +40,34 @@ Inspired by [oc-plugin-vault-tec](https://github.com/kommander/oc-plugin-vault-t
 
 ## Installation: Claude Code
 
-### 1. Copy the personality prompt
+### Quick Install (recommended)
 
-Copy `CLAUDE.md` into your project's root directory:
+Clone this repo and run the installer:
+
+```bash
+git clone <this-repo-url>
+cd vault-tec-claude
+./install.sh
+```
+
+The installer will:
+- Install the `/nuke` skill to `~/.claude/skills/nuke/`
+- Merge the `SessionStart` hook into `~/.claude/settings.json` (backs up existing config)
+- Print instructions for copying `CLAUDE.md` to your project
+
+Then copy `CLAUDE.md` into any project where you want the Vault-Tec personality:
 
 ```bash
 cp CLAUDE.md /path/to/your/project/CLAUDE.md
 ```
 
-Claude Code automatically reads `CLAUDE.md` from the project root and uses it as system-level instructions.
+### Manual Install
 
-### 2. Set up the session start hook
+If you prefer to install manually:
 
-Add the hook configuration to your Claude Code settings. Merge the contents of `claude-code/settings.json` into your settings file at `~/.claude/settings.json`:
+**1. Copy `CLAUDE.md`** into your project's root directory. Claude Code automatically reads it as system-level instructions.
+
+**2. Set up the session start hook.** Merge this into `~/.claude/settings.json`:
 
 ```json
 {
@@ -79,26 +94,21 @@ cp -r scripts/ /path/to/your/project/scripts/
 chmod +x /path/to/your/project/scripts/session-start.sh
 ```
 
-### 3. Install the `/nuke` skill (optional)
-
-Copy the skill into your Claude Code skills directory:
+**3. Install the `/nuke` skill** (optional):
 
 ```bash
 mkdir -p ~/.claude/skills/nuke
 cp skills/nuke/SKILL.md ~/.claude/skills/nuke/SKILL.md
 ```
 
-Then add `"Skill"` to your allowed permissions in `~/.claude/settings.json`:
+### Configuration
 
-```json
-{
-  "permissions": {
-    "allow": ["Skill"]
-  }
-}
-```
+Control behavior with environment variables:
 
-Now you can use `/nuke` in any Claude Code session.
+| Variable | Effect |
+|---|---|
+| `VAULT_TEC_NO_ASCII=1` | Disable ASCII art banner on session start |
+| `VAULT_TEC_NO_TIPS=1` | Disable random Vault Tips |
 
 ---
 
@@ -120,6 +130,7 @@ Note: Claude Desktop does not support hooks or custom skills, so the ASCII banne
 vault-tec-claude/
 ├── README.md                           # This file
 ├── CLAUDE.md                           # Main Vault-Tec personality prompt (for Claude Code)
+├── install.sh                          # Automated installer for Claude Code
 ├── .gitignore                          # Standard gitignore
 ├── scripts/
 │   └── session-start.sh               # SessionStart hook: ASCII banner + random tip
